@@ -970,15 +970,15 @@
     <div class="contact-right reveal">
       <div class="form-group">
         <label>Your Name</label>
-        <input type="text" placeholder="Enter your name" />
+        <input id="from_name" type="text" placeholder="Enter your name" />
       </div>
       <div class="form-group">
         <label>Organization / Institution</label>
-        <input type="text" placeholder="School, College, Company..." />
+        <input id="organization" type="text" placeholder="School, College, Company..." />
       </div>
       <div class="form-group">
         <label>Service Required</label>
-        <select>
+        <select id="service">
           <option value="">Select a service...</option>
           <option>RJ45 / CAT6 Cabling</option>
           <option>Switch Maintenance</option>
@@ -991,7 +991,7 @@
       </div>
       <div class="form-group">
         <label>Message</label>
-        <textarea placeholder="Describe your infrastructure setup or issue..."></textarea>
+        <textarea id="message" placeholder="Describe your infrastructure setup or issue..."></textarea>
       </div>
       <button class="btn-submit" onclick="handleSubmit()">TRANSMIT REQUEST →</button>
     </div>
@@ -1004,7 +1004,11 @@
   <div class="footer-copy">© 2026 &nbsp;·&nbsp; IT INFRASTRUCTURE MAINTENANCE CONSULTANT &nbsp;·&nbsp; ALL SYSTEMS NOMINAL</div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
+  // EMAILJS INIT
+  emailjs.init('h7Te9Qocc4I7ICW_r');
+
   // SCROLL REVEAL
   const reveals = document.querySelectorAll('.reveal');
   const observer = new IntersectionObserver((entries) => {
@@ -1020,12 +1024,57 @@
   // FORM SUBMIT
   function handleSubmit() {
     const btn = document.querySelector('.btn-submit');
-    btn.textContent = 'TRANSMISSION SENT ✓';
-    btn.style.background = '#00ff88';
-    setTimeout(() => {
-      btn.textContent = 'TRANSMIT REQUEST →';
-      btn.style.background = '';
-    }, 3000);
+
+    const name = document.getElementById('from_name').value.trim();
+    const org  = document.getElementById('organization').value.trim();
+    const svc  = document.getElementById('service').value;
+    const msg  = document.getElementById('message').value.trim();
+
+    if (!name || !msg) {
+      btn.textContent = '⚠ FILL REQUIRED FIELDS';
+      btn.style.background = '#ff4444';
+      setTimeout(() => {
+        btn.textContent = 'TRANSMIT REQUEST →';
+        btn.style.background = '';
+      }, 2500);
+      return;
+    }
+
+    btn.textContent = 'TRANSMITTING...';
+    btn.style.background = 'var(--dim)';
+    btn.disabled = true;
+
+    emailjs.send('service_di4dk24', 'template_k0a25gr', {
+      from_name:    name,
+      organization: org || 'Not specified',
+      service:      svc || 'Not specified',
+      message:      msg,
+    })
+    .then(() => {
+      btn.textContent = 'TRANSMISSION SENT ✓';
+      btn.style.background = '#00ff88';
+      btn.style.color = '#000';
+      document.getElementById('from_name').value = '';
+      document.getElementById('organization').value = '';
+      document.getElementById('service').value = '';
+      document.getElementById('message').value = '';
+      setTimeout(() => {
+        btn.textContent = 'TRANSMIT REQUEST →';
+        btn.style.background = '';
+        btn.style.color = '';
+        btn.disabled = false;
+      }, 3500);
+    })
+    .catch((err) => {
+      console.error('EmailJS error:', err);
+      btn.textContent = '✗ TRANSMISSION FAILED — RETRY';
+      btn.style.background = '#ff4444';
+      setTimeout(() => {
+        btn.textContent = 'TRANSMIT REQUEST →';
+        btn.style.background = '';
+        btn.disabled = false;
+      }, 3000);
+    });
   }
 
   // CURSOR TRAIL
